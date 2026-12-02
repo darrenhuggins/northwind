@@ -1,3 +1,6 @@
 node_modules
 dist
 .DS_Store
+# Novus by Pendo build identity: generated runtime module and private manifest
+src/pendo-build.js
+.pendo-build/
