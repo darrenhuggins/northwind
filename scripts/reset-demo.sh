@@ -39,7 +39,7 @@ DEFAULT="$(gh repo view "$REPO" --json defaultBranchRef --jq .defaultBranchRef.n
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 gh api "repos/$REPO/tarball/$DEFAULT" > "$TMP/main.tgz"
 tar -xzf "$TMP/main.tgz" -C "$TMP"
-LEAKS="$(grep -rnE --exclude-dir=node_modules --exclude-dir=dist --exclude='package-lock.json' \
+LEAKS="$(grep -rnE --exclude-dir=node_modules --exclude-dir=dist --exclude='package-lock.json' --exclude='reset-demo.sh' \
   'cdn\.pendo\.io|window\.pendo|pendo\.(initialize|identify|updateOptions|track|trackAgent|clearSession)\(|@pendo/' "$TMP"/*/ 2>/dev/null | sed "s#$TMP/[^/]*/##" || true)"
 echo; if [[ -z "$LEAKS" ]]; then echo "Check: $DEFAULT has no analytics code. OK"; else echo "Check FAILED: $DEFAULT contains analytics code:"; echo "$LEAKS" | sed 's/^/  /'; fi
 
