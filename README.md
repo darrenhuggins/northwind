@@ -16,16 +16,17 @@ Deep link straight to one with `#/?v=banking`.
 - Stable `data-testid` attributes on key controls, so tagging and guides have reliable targets.
 - Sign in as any of five personas (adjuster, manager, SIU analyst, finance, administrator). The choice is kept in `localStorage`.
 
-## Demo cycle: bare, instrument, roll back
+## Demo cycle: discover, then reset
 
-`main` ships with **no** Novus or Pendo code. That is the "before".
+`main` ships with **no** Novus or Pendo code, and the demo never installs any. Novus works out the overview from the repo alone.
 
-1. Connect the app in Novus (new app, copy the install snippet / key).
-2. Add the instrumentation on a branch `instrument-novus` and open a PR into `main`. Merging deploys it.
-3. Walk through the Novus overview that appears after the first scan.
-4. To reset, run `scripts/rollback.sh`. It opens a revert PR for the instrumentation merge. Merging it redeploys the bare app.
+1. Add the repo in Novus and walk through the overview it builds after the first scan. Novus opens its own "Install Novus" PRs; do not merge them.
+2. Deactivate the app in Novus settings (manual; there is no API for it).
+3. Run `scripts/reset-demo.sh`. It closes any open Novus PRs without merging, deletes the `novus/*` branches, and checks that `main` still has no analytics code (it exits non-zero if it does). Use `--dry-run` to see what it would do first.
 
-Everything about the cycle is plain Git, so it can be repeated as often as needed.
+Everything on the GitHub side is plain Git, so the cycle can be repeated as often as needed.
+
+If you ever want an instrumented variant, `scripts/rollback.sh <merge-sha>` opens a revert PR for a merged instrumentation PR.
 
 ## Develop
 
